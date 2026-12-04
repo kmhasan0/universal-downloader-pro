@@ -30,6 +30,39 @@
   <p class="lead">Send downloads from YouTube, TikTok, Instagram, Facebook and Twitter/X to the Universal Downloader Pro app on your PC. By KM Hasan.</p>
   <div class="tags"><span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span><span>Twitter / X</span><span>Best quality</span><span>Clip marking (S / E)</span></div>
 
+  <div class="card" id="online">
+    <h2>Online downloader — free demo</h2>
+    <p>Paste a video link, pick a quality, and download it here — no app install needed. Works for YouTube, TikTok, Instagram, Facebook and X.</p>
+    <p><input id="dlUrl" type="url" placeholder="Paste video link here — https://…" style="width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:15px">
+    <br><br><button id="dlBtn" style="background:#2563eb;color:#fff;border:0;font-weight:700;padding:12px 20px;border-radius:10px;font-size:16px;cursor:pointer">Get download options</button></p>
+    <p id="dlStatus" class="muted"></p>
+    <div id="dlResult"></div>
+    <p class="muted">Demo limits: free server, so the first try can take about a minute to wake up, and files up to 300 MB. Download only videos you have the right to download.</p>
+  </div>
+  <script>
+    const BACKEND = "https://universal-downloader-pro.onrender.com";
+    const btn = document.getElementById("dlBtn");
+    const statusEl = document.getElementById("dlStatus");
+    const resultEl = document.getElementById("dlResult");
+    btn.addEventListener("click", async () => {
+      const url = document.getElementById("dlUrl").value.trim();
+      if (!url) { statusEl.textContent = "Please paste a video link first."; return; }
+      resultEl.innerHTML = ""; statusEl.textContent = "Checking the link… (free server may take a minute to wake up)";
+      btn.disabled = true;
+      try {
+        const r = await fetch(BACKEND + "/api/info?url=" + encodeURIComponent(url));
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || "Could not read this link.");
+        statusEl.textContent = d.title || "Video found — pick a quality:";
+        resultEl.innerHTML = (d.formats || []).map(f =>
+          `<p><a class="btn" style="padding:10px 16px;font-size:15px" href="${BACKEND}/api/download?url=${encodeURIComponent(url)}&format_id=${encodeURIComponent(f.id)}">⬇ ${f.label}</a></p>`
+        ).join("") || "<p>No download options found.</p>";
+      } catch (e) {
+        statusEl.textContent = "Failed: " + e.message;
+      } finally { btn.disabled = false; }
+    });
+  </script>
+
   <div class="card">
     <h2>Download the package — v14.0</h2>
     <p>One zip with everything: the Chrome extension, the Windows desktop app, and the native host bridge that connects Chrome to the app.</p>
